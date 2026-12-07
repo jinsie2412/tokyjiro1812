@@ -48,27 +48,50 @@ function isQuotaError(err: unknown): boolean {
   return raw.includes('RESOURCE_EXHAUSTED') || raw.includes('429');
 }
 
+function isOverloadedError(err: unknown): boolean {
+  const raw = err instanceof Error ? err.message : String(err);
+  return (
+    raw.includes('UNAVAILABLE') ||
+    raw.includes('"code":503') ||
+    raw.includes('high demand') ||
+    raw.includes('overloaded')
+  );
+}
+
+const sleep = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms));
+
 async function generateTextWithFallback(
   ai: GoogleGenAI,
   params: Omit<Parameters<GoogleGenAI['models']['generateContent']>[0], 'model'>
 ) {
-  try {
-    return await ai.models.generateContent({
-      ...params,
-      model: GEMINI_TEXT_MODEL,
-    });
-  } catch (err) {
-    if (isQuotaError(err) && GEMINI_FALLBACK_TEXT_MODEL !== GEMINI_TEXT_MODEL) {
-      console.warn(
-        `${GEMINI_TEXT_MODEL} quota reached, falling back to ${GEMINI_FALLBACK_TEXT_MODEL}`
-      );
-      return await ai.models.generateContent({
-        ...params,
-        model: GEMINI_FALLBACK_TEXT_MODEL,
-      });
-    }
-    throw err;
+  const models = [GEMINI_TEXT_MODEL];
+  if (GEMINI_FALLBACK_TEXT_MODEL && GEMINI_FALLBACK_TEXT_MODEL !== GEMINI_TEXT_MODEL) {
+    models.push(GEMINI_FALLBACK_TEXT_MODEL);
   }
+
+  let lastErr: unknown;
+  for (let i = 0; i < models.length; i += 1) {
+    const model = models[i];
+    // Khi model quá tải (503), thử lại 1 lần sau một khoảng ngắn trước khi chuyển model.
+    for (let attempt = 0; attempt < 2; attempt += 1) {
+      try {
+        return await ai.models.generateContent({ ...params, model });
+      } catch (err) {
+        lastErr = err;
+        if (isOverloadedError(err) && attempt === 0) {
+          await sleep(800);
+          continue;
+        }
+        break;
+      }
+    }
+    // Chỉ chuyển sang model dự phòng với lỗi hết hạn mức hoặc quá tải.
+    if (!isQuotaError(lastErr) && !isOverloadedError(lastErr)) throw lastErr;
+    if (i < models.length - 1) {
+      console.warn(`${model} unavailable or over quota, falling back to ${models[i + 1]}`);
+    }
+  }
+  throw lastErr;
 }
 
 function mapGeminiError(err: unknown): { status: number; message: string; code: string } {
@@ -96,6 +119,13 @@ function mapGeminiError(err: unknown): { status: number; message: string; code: 
       message: isDailyLimit
         ? 'API key miễn phí đã hết hạn mức lượt gọi trong ngày. Bạn có thể chọn API key có bật thanh toán trong Settings > Secrets để tăng hạn mức hoặc chờ làm mới.'
         : 'Hệ thống đang tạm quá tải lượt gọi. Bạn chờ vài giây rồi thử lại nhé!',
+    };
+  }
+  if (isOverloadedError(err)) {
+    return {
+      status: 503,
+      code: 'UNAVAILABLE',
+      message: 'Mô hình AI đang quá tải tạm thời. Bạn chờ vài giây rồi gửi lại nhé!',
     };
   }
   return {

@@ -470,24 +470,46 @@ export default function App() {
     const dock = mobileDockRef.current;
     if (!shell || !dock) return;
 
+    // Chiều cao cần chừa cho thanh menu dưới. Lấy giá trị lớn hơn giữa hai cách đo để
+    // tránh thanh menu đè lên khung chat khi iPhone mở app từ icon màn hình chính
+    // (lúc đó innerHeight và 100dvh có thể lệch nhau ở thời điểm vừa mở).
     const updateDockHeight = () => {
-      const rect = dock.getBoundingClientRect();
-      if (rect.height > 0 && window.innerHeight > 0) {
-        const reserve = Math.max(0, Math.ceil(window.innerHeight - rect.top));
-        shell.style.setProperty('--dock-h', `${reserve}px`);
-      }
+      const dockRect = dock.getBoundingClientRect();
+      const shellRect = shell.getBoundingClientRect();
+      if (dockRect.height <= 0) return;
+      const byShell = shellRect.height > 0 ? shellRect.bottom - dockRect.top : 0;
+      const byWindow = window.innerHeight > 0 ? window.innerHeight - dockRect.top : 0;
+      const reserve = Math.max(0, Math.ceil(Math.max(byShell, byWindow)));
+      shell.style.setProperty('--dock-h', `${reserve}px`);
     };
 
     updateDockHeight();
+    const raf = window.requestAnimationFrame(updateDockHeight);
+    const timers = [60, 250, 800, 2000].map((ms) => window.setTimeout(updateDockHeight, ms));
+    const onVisible = () => {
+      if (document.visibilityState === 'visible') updateDockHeight();
+    };
+
     let observer: ResizeObserver | null = null;
     if (typeof ResizeObserver !== 'undefined') {
       observer = new ResizeObserver(updateDockHeight);
       observer.observe(dock);
+      observer.observe(shell);
     }
     window.addEventListener('resize', updateDockHeight);
+    window.addEventListener('orientationchange', updateDockHeight);
+    window.addEventListener('pageshow', updateDockHeight);
+    document.addEventListener('visibilitychange', onVisible);
+    void document.fonts?.ready.then(updateDockHeight);
+
     return () => {
+      window.cancelAnimationFrame(raf);
+      timers.forEach((id) => window.clearTimeout(id));
       observer?.disconnect();
       window.removeEventListener('resize', updateDockHeight);
+      window.removeEventListener('orientationchange', updateDockHeight);
+      window.removeEventListener('pageshow', updateDockHeight);
+      document.removeEventListener('visibilitychange', onVisible);
     };
   }, []);
 
