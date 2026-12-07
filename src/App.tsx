@@ -5,6 +5,7 @@ import {
   Bookmark,
   Check,
   ChevronDown,
+  ClipboardCheck,
   Languages,
   LayoutGrid,
   Loader2,
@@ -1675,21 +1676,21 @@ export default function App() {
 
       {/* Desktop Top Bar (Tasklyn-inspired 3-zone header with Deep Indigo Pill Active State) */}
       <header className="hidden md:block shrink-0 z-30 bg-white/75 backdrop-blur-lg border-b border-white/80">
-        <div className="max-w-7xl mx-auto px-6 h-[68px] flex items-center justify-between gap-8">
+        <div className="max-w-7xl mx-auto px-4 lg:px-6 h-[68px] flex items-center justify-between gap-3 lg:gap-6">
           <button
             type="button"
             onClick={() => setActiveTab('chat')}
             className="inline-flex items-center gap-2 font-display text-xl font-bold tracking-tight text-[#19172E] whitespace-nowrap shrink-0 cursor-pointer"
           >
             <img
-              src="/icon.svg"
+              src="/src/assets/images/regenerated_image_1796637518784.png"
               alt=""
-              className="w-7 h-7 rounded-lg shrink-0"
+              className="w-7 h-7 rounded-lg object-cover shrink-0"
             />
             <span>Toky</span>
           </button>
 
-          <nav className="flex items-center gap-2">
+          <nav className="flex items-center gap-1 lg:gap-1.5 min-w-0">
             {(
               [
                 { id: 'chat', label: 'Hội thoại' },
@@ -1702,6 +1703,7 @@ export default function App() {
                       ? `Sổ tay (${savedPhrases.length})`
                       : 'Sổ tay',
                 },
+                { id: 'settings', label: 'Cài đặt' },
               ] as const
             ).map((navItem) => {
               const active = activeTab === navItem.id;
@@ -1710,7 +1712,7 @@ export default function App() {
                   key={navItem.id}
                   type="button"
                   onClick={() => setActiveTab(navItem.id)}
-                  className={`px-5 py-2 rounded-full text-sm font-medium transition-all whitespace-nowrap shrink-0 cursor-pointer active:scale-[0.97] ${
+                  className={`px-2.5 lg:px-4 py-2 rounded-full text-xs lg:text-sm font-medium transition-all whitespace-nowrap shrink-0 cursor-pointer active:scale-[0.97] ${
                     active
                       ? 'bg-[#24114E] text-white shadow-[0_6px_16px_rgba(36,17,78,0.22)]'
                       : 'text-[#5E6178] hover:text-[#19172E]'
@@ -1722,24 +1724,75 @@ export default function App() {
             })}
           </nav>
 
-          <div className="flex items-center gap-2.5 ml-auto shrink-0">
+          <div className="flex items-center gap-1.5 lg:gap-2 ml-auto shrink-0">
             <PWAInstallButton />
             <button
               type="button"
-              onClick={startFreshAskConversation}
-              className="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-full bg-[#24114E] text-white text-xs font-medium shadow-[0_6px_16px_rgba(36,17,78,0.22)] hover:bg-[#311869] active:scale-[0.97] transition-all whitespace-nowrap shrink-0 cursor-pointer"
+              onClick={() => setShowPlacementTest(true)}
+              aria-label="Kiểm tra trình độ"
+              title="Kiểm tra trình độ"
+              className="inline-flex items-center gap-1.5 h-9 lg:h-10 px-2.5 lg:px-3.5 rounded-full bg-[#EBE1FE]/80 border border-[#DFCEFD] text-[#24114E] text-xs font-medium hover:bg-[#EBE1FE] active:scale-[0.97] transition-all whitespace-nowrap shrink-0 cursor-pointer"
             >
-              <Plus className="w-3.5 h-3.5" />
-              <span>Cuộc trò chuyện mới</span>
+              <ClipboardCheck className="w-3.5 h-3.5 shrink-0" />
+              <span className="hidden lg:inline">Test trình độ</span>
+              <span className="lg:hidden">Test</span>
+            </button>
+            <button
+              type="button"
+              onClick={startFreshAskConversation}
+              aria-label="Cuộc trò chuyện mới"
+              title="Cuộc trò chuyện mới"
+              className="inline-flex items-center gap-1.5 h-9 lg:h-10 px-2.5 lg:px-4 rounded-full bg-[#24114E] text-white text-xs font-medium shadow-[0_6px_16px_rgba(36,17,78,0.22)] hover:bg-[#311869] active:scale-[0.97] transition-all whitespace-nowrap shrink-0 cursor-pointer"
+            >
+              <Plus className="w-3.5 h-3.5 shrink-0" />
+              <span className="hidden xl:inline">Cuộc trò chuyện mới</span>
+              <span className="xl:hidden">Mới</span>
             </button>
             <button
               type="button"
               onClick={() => setShowHistoryModal(true)}
               aria-label="Lịch sử hội thoại"
-              className="w-10 h-10 rounded-full bg-[#F4F6FB] border border-[#E2E6F2] text-[#19172E] hover:bg-[#EAEEF6] flex items-center justify-center cursor-pointer active:scale-[0.97]"
+              title="Lịch sử hội thoại"
+              className="w-9 h-9 lg:w-10 lg:h-10 rounded-full bg-[#F4F6FB] border border-[#E2E6F2] text-[#19172E] hover:bg-[#EAEEF6] flex items-center justify-center cursor-pointer active:scale-[0.97] shrink-0"
             >
               <Menu className="w-4 h-4" />
             </button>
+            {user ? (
+              <button
+                type="button"
+                onClick={() => setActiveTab('settings')}
+                aria-label={`Tài khoản ${user.fullName}`}
+                title={user.fullName}
+                className="inline-flex items-center gap-2 h-9 lg:h-10 pl-1.5 pr-2.5 lg:pr-3 rounded-full bg-white border border-[#E2E6F2] text-xs font-medium text-[#19172E] hover:bg-[#F4F6FB] active:scale-[0.97] transition-all whitespace-nowrap shrink-0 cursor-pointer max-w-[140px]"
+              >
+                {user.avatarUrl ? (
+                  <img
+                    src={user.avatarUrl}
+                    alt={user.fullName}
+                    className="w-6 h-6 lg:w-7 lg:h-7 rounded-full object-cover shrink-0"
+                  />
+                ) : (
+                  <span className="w-6 h-6 lg:w-7 lg:h-7 rounded-full bg-[#EBE1FE] text-[#24114E] font-display font-bold text-[11px] flex items-center justify-center shrink-0">
+                    {user.fullName
+                      .split(' ')
+                      .filter(Boolean)
+                      .slice(0, 2)
+                      .map((part) => part[0]?.toUpperCase())
+                      .join('') || 'U'}
+                  </span>
+                )}
+                <span className="hidden xl:inline truncate">{user.fullName}</span>
+              </button>
+            ) : (
+              <button
+                type="button"
+                onClick={() => setShowAuthModal(true)}
+                className="inline-flex items-center gap-1.5 h-9 lg:h-10 px-3 lg:px-3.5 rounded-full bg-white border border-[#E2E6F2] text-xs font-medium text-[#24114E] hover:bg-[#F4F6FB] active:scale-[0.97] transition-all whitespace-nowrap shrink-0 cursor-pointer"
+              >
+                <LogIn className="w-3.5 h-3.5 shrink-0" />
+                <span>Đăng nhập</span>
+              </button>
+            )}
           </div>
         </div>
       </header>
@@ -2068,7 +2121,11 @@ export default function App() {
             <section className="h-full flex-1 min-h-0 lg:col-span-8 lg:h-full rounded-3xl bg-white/85 backdrop-blur-md border border-white/90 shadow-[0_12px_32px_rgba(36,17,78,0.05)] flex flex-col">
               {/* Stage Toolbar */}
               <div className="px-4 sm:px-6 py-3 border-b border-[#EAEEF6] rounded-t-3xl flex items-center justify-between gap-2 shrink-0">
-                <div className="flex items-center gap-2.5 min-w-0">
+                <button
+                  type="button"
+                  onClick={() => setShowMobileSheet(true)}
+                  className="flex lg:hidden items-center gap-2.5 min-w-0 text-left cursor-pointer"
+                >
                   <div className="hidden md:block">
                     <TutorAvatar
                       src={currentTutor.avatarUrl}
@@ -2076,6 +2133,21 @@ export default function App() {
                       sizeClass="w-10 h-10"
                     />
                   </div>
+                  <div className="min-w-0">
+                    <div className="flex items-center gap-1.5 text-sm font-display font-semibold text-[#19172E] truncate">
+                      <span className="truncate">{scenario.titleVi}</span>
+                    </div>
+                    <p className="text-[11px] sm:text-xs text-[#6E7187] truncate">
+                      {currentTutor.name} · {LEVEL_LABELS[chatLevel].labelVi}
+                    </p>
+                  </div>
+                </button>
+                <div className="hidden lg:flex items-center gap-2.5 min-w-0">
+                  <TutorAvatar
+                    src={currentTutor.avatarUrl}
+                    name={currentTutor.name}
+                    sizeClass="w-10 h-10"
+                  />
                   <div className="min-w-0">
                     <div className="flex items-center gap-1.5 text-sm font-display font-semibold text-[#19172E] truncate">
                       <span className="truncate">{scenario.titleVi}</span>
@@ -2465,8 +2537,51 @@ export default function App() {
             </section>
 
             {/* Desktop Right Deck */}
-            <aside className="hidden lg:block lg:col-span-4 lg:h-full min-h-0 overflow-y-auto overscroll-contain [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden space-y-5">
+            <aside className="hidden lg:block lg:col-span-4 lg:h-full min-h-0 overflow-y-auto overscroll-contain [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden space-y-4">
               {renderTutorAndLevelDeck()}
+
+              <div className="rounded-3xl bg-white/85 backdrop-blur-md border border-[#E2E6F2] p-5 space-y-3.5">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-xs font-medium text-[#5E6178]">
+                    Tốc độ đọc giọng AI
+                  </span>
+                  <div className="flex items-center gap-1.5">
+                    {([0.85, 1.0] as const).map((spd) => (
+                      <button
+                        key={spd}
+                        type="button"
+                        onClick={() => setPlaybackSpeed(spd)}
+                        className={`h-8 px-3 rounded-full text-xs font-mono tabular-nums font-medium transition-all cursor-pointer ${
+                          playbackSpeed === spd
+                            ? 'bg-[#24114E] text-white'
+                            : 'bg-[#F4F6FB] text-[#5E6178] hover:text-[#19172E]'
+                        }`}
+                      >
+                        {spd === 0.85 ? '0.85x' : '1.0x'}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+
+                <div className="pt-3 border-t border-[#E6EAF3] grid grid-cols-2 gap-2">
+                  <button
+                    type="button"
+                    onClick={() => setShowPlacementTest(true)}
+                    className="inline-flex items-center justify-center gap-1.5 h-10 px-3 rounded-full bg-[#EBE1FE] text-[#24114E] text-xs font-medium hover:bg-[#DFCEFD] active:scale-[0.97] transition-all cursor-pointer whitespace-nowrap"
+                  >
+                    <ClipboardCheck className="w-3.5 h-3.5 shrink-0" />
+                    <span>{progress.assessments.length > 0 ? 'Test lại' : 'Test trình độ'}</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setActiveTab('settings')}
+                    className="inline-flex items-center justify-center gap-1.5 h-10 px-3 rounded-full bg-[#F4F6FB] border border-[#E2E6F2] text-[#19172E] text-xs font-medium hover:bg-[#EAEEF6] active:scale-[0.97] transition-all cursor-pointer whitespace-nowrap"
+                  >
+                    <Settings className="w-3.5 h-3.5 shrink-0" />
+                    <span>Cài đặt &amp; Tiến bộ</span>
+                  </button>
+                </div>
+              </div>
             </aside>
           </div>
         )}
