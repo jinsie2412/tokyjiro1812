@@ -51,22 +51,22 @@ export function ScenarioGallery({
       <button
         type="button"
         onClick={() => onSelectScenario(createRandomScenario())}
-        className="group w-full text-left rounded-3xl bg-[#24114E] text-white p-5 sm:p-6 transition-all hover:bg-[#311869] active:scale-[0.99] flex items-center justify-between gap-4 cursor-pointer shadow-[0_12px_28px_rgba(36,17,78,0.16)]"
+        className="group w-full text-left rounded-3xl bg-[#FDE5D8] text-white p-5 sm:p-6 transition-all active:scale-[0.99] flex items-center justify-between gap-4 cursor-pointer shadow-[0_12px_28px_rgba(36,17,78,0.16)]"
       >
         <div className="flex items-center gap-3.5 min-w-0">
-          <div className="w-11 h-11 rounded-2xl bg-white/12 text-[#EBE1FE] flex items-center justify-center shrink-0">
+          <div className="w-11 h-11 rounded-2xl bg-[#EE7D4D] text-[#EBE1FE] flex items-center justify-center shrink-0">
             <Shuffle className="w-5 h-5" />
           </div>
           <div className="min-w-0">
-            <h2 className="font-display text-base sm:text-lg font-bold text-white">
+            <h2 className="font-display text-base sm:text-lg font-bold text-[#19172E]">
               Bất ngờ cho tôi
             </h2>
-            <p className="mt-0.5 text-xs sm:text-sm text-white/80">
+            <p className="mt-0.5 text-xs sm:text-sm text-[#3C3A52]">
               Chọn ngẫu nhiên một tình huống để nói ngay
             </p>
           </div>
         </div>
-        <ArrowRight className="w-5 h-5 text-white/80 group-hover:translate-x-0.5 transition-transform shrink-0" />
+        <ArrowRight className="w-5 h-5 text-[#EE7D4D] group-hover:translate-x-0.5 transition-transform shrink-0" />
       </button>
 
       {/* (b) 4 Scenario Cards Grid (1 col phone, 2 col tablet/desktop) */}

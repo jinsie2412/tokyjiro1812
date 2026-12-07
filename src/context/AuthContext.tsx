@@ -125,7 +125,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       const mockUser: AppUser = {
         id: `user-${Date.now()}`,
         email: lowerEmail,
-        fullName: accounts[lowerEmail]?.name || lowerEmail.split('@')[0] || 'Học viên LingoMate',
+        fullName: accounts[lowerEmail]?.name || lowerEmail.split('@')[0] || 'Học viên Toky',
         provider: 'email',
       };
       localStorage.setItem(STORAGE_KEY_DEMO_USER, JSON.stringify(mockUser));
@@ -218,8 +218,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
   const signInAsDemo = (customEmail?: string, customName?: string) => {
     const demoUser: AppUser = {
-      id: 'demo-learner-lingomate',
-      email: customEmail || 'demo.learner@lingomate.ai',
+      id: 'demo-learner-toky',
+      email: customEmail || 'demo.learner@toky.ai',
       fullName: customName || 'Học viên Trải nghiệm',
       provider: 'demo',
     };

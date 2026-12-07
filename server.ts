@@ -138,7 +138,7 @@ async function startServer() {
         scenarioTitleEn = 'Daily Catch-up',
         scenarioContextEn = 'Casual daily conversation between friends.',
         level = 'B1',
-        tutorName = 'Maya',
+        tutorName = 'Teerak',
         tutorStyle = 'Warm, encouraging American friend and patient English teacher',
         correctionMode = 'gentle',
         isStart = false,
@@ -546,7 +546,7 @@ Requirements:
   app.post('/api/placement/dialogue-turn', async (req, res) => {
     try {
       const {
-        tutorName = 'Maya',
+        tutorName = 'Teerak',
         tutorStyle = 'Warm, encouraging American friend and patient English teacher',
         turnIndex = 1,
         totalQuestions = 4,
@@ -629,7 +629,7 @@ Requirements:
   app.post('/api/placement/evaluate', async (req, res) => {
     try {
       const {
-        tutorName = 'Maya',
+        tutorName = 'Teerak',
         grammarItems = [],
         grammarScore = 0,
         translationItems = [],
@@ -1403,7 +1403,7 @@ Requirements:
         .map((w) => `- "${w.phraseEn.trim()}"${w.meaningVi ? ` (${w.meaningVi.trim()})` : ''}`)
         .join('\n');
 
-      const prompt = `Write a short, natural everyday English dialogue (5-6 turns total) between two speakers ("Maya" and "Minh") tailored for level ${level}.
+      const prompt = `Write a short, natural everyday English dialogue (5-6 turns total) between two speakers ("Teerak" and "Minh") tailored for level ${level}.
 - Topic: ${topicCategory}
 - Must naturally weave in ALL (or as many as naturally fit) of these saved vocabulary words/phrases:
 ${wordsList}
@@ -1412,7 +1412,7 @@ Requirements:
 - Return titleVi: a short Vietnamese title for this mini dialogue.
 - Return contextVi: 1 short Vietnamese sentence setting the scene.
 - Return usedWords: exact array of English words/phrases from the target list that appear in the dialogue.
-- Return lines: 5-6 dialogue turns, each with speaker ("Maya" or "Minh"), textEn (natural English line), and textVi (accurate, natural Vietnamese translation).`;
+- Return lines: 5-6 dialogue turns, each with speaker ("Teerak" or "Minh"), textEn (natural English line), and textVi (accurate, natural Vietnamese translation).`;
 
       const response = await generateTextWithFallback(ai, {
         contents: prompt,
@@ -2001,7 +2001,7 @@ Instructions:
   }
 
   httpServer.listen(PORT, '0.0.0.0', () => {
-    console.log(`LingoMate server listening on http://0.0.0.0:${PORT}`);
+    console.log(`Toky server listening on http://0.0.0.0:${PORT}`);
   });
 }
 

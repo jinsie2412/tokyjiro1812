@@ -51,7 +51,7 @@ export function PWAInstallButton() {
                 <div className="w-10 h-1.5 bg-[#E2E6F2] rounded-full mx-auto sm:hidden" />
                 <div className="flex items-center justify-between">
                   <h3 className="font-display text-base font-semibold text-[#19172E]">
-                    Cài LingoMate lên màn hình chính
+                    Cài Toky lên màn hình chính
                   </h3>
                   <button
                     type="button"

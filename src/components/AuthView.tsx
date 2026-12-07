@@ -300,7 +300,7 @@ export function AuthView({ embedded = false, onSuccess }: AuthViewProps = {}) {
             >
               {loading && <Loader2 className="w-4 h-4 animate-spin" />}
               <span>
-                {mode === 'signin' ? 'Đăng nhập vào LingoMate' : 'Tạo tài khoản mới'}
+                {mode === 'signin' ? 'Đăng nhập vào Toky' : 'Tạo tài khoản mới'}
               </span>
             </button>
           </form>
@@ -358,7 +358,7 @@ export function AuthView({ embedded = false, onSuccess }: AuthViewProps = {}) {
           </div>
 
           <h1 className="font-display text-3xl font-bold tracking-tight text-[#19172E]">
-            LingoMate
+            Toky
           </h1>
           <p className="text-xs sm:text-sm text-[#5E6178] max-w-xs mx-auto">
             Luyện giao tiếp tiếng Anh phản xạ tự nhiên cùng người bạn gia sư AI thông minh
@@ -371,7 +371,7 @@ export function AuthView({ embedded = false, onSuccess }: AuthViewProps = {}) {
 
         {/* Security and privacy footer note */}
         <p className="text-center text-[11px] text-[#8E92A8]">
-          Bằng việc đăng nhập, bạn đồng ý với Điều khoản và Chính sách bảo mật của LingoMate.
+          Bằng việc đăng nhập, bạn đồng ý với Điều khoản và Chính sách bảo mật của Toky.
         </p>
       </div>
     </div>

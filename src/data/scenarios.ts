@@ -3,7 +3,7 @@ import { DailyScenario, LevelId, TutorProfile } from '../types';
 export const TUTORS: TutorProfile[] = [
   {
     id: 'maya',
-    name: 'Maya',
+    name: 'Teerak',
     roleVi: 'Bạn đồng hành & Giáo viên ấm áp',
     personalityVi: 'Kiên nhẫn, khích lệ, giải thích lỗi ngữ pháp dễ hiểu như một người bạn thân.',
     voiceName: 'Kore',
@@ -12,7 +12,7 @@ export const TUTORS: TutorProfile[] = [
   },
   {
     id: 'leo',
-    name: 'Leo',
+    name: 'Blue',
     roleVi: 'Bạn trò chuyện tự nhiên & Thực tế',
     personalityVi: 'Hóm hỉnh, dùng nhiều cụm từ bản xứ tự nhiên trong đời sống và công việc.',
     voiceName: 'Puck',

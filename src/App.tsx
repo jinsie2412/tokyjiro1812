@@ -1679,9 +1679,14 @@ export default function App() {
           <button
             type="button"
             onClick={() => setActiveTab('chat')}
-            className="font-display text-xl font-bold tracking-tight text-[#19172E] whitespace-nowrap shrink-0 cursor-pointer"
+            className="inline-flex items-center gap-2 font-display text-xl font-bold tracking-tight text-[#19172E] whitespace-nowrap shrink-0 cursor-pointer"
           >
-            LingoMate
+            <img
+              src="/icon.svg"
+              alt=""
+              className="w-7 h-7 rounded-lg shrink-0"
+            />
+            <span>Toky</span>
           </button>
 
           <nav className="flex items-center gap-2">
@@ -1739,6 +1744,26 @@ export default function App() {
         </div>
       </header>
 
+      {/* Mobile Top Bar (Compact 52px App Bar for Settings Tab) */}
+      {activeTab === 'settings' && (
+        <header className="md:hidden shrink-0 z-30 bg-white/80 backdrop-blur-lg border-b border-white/90 px-4 h-[52px] flex items-center justify-between gap-3">
+          <div className="inline-flex items-center gap-2 min-w-0">
+            <img
+              src="/src/assets/images/regenerated_image_1796633091246.png"
+              alt=""
+              className="w-7 h-7 rounded-lg object-cover shrink-0"
+            />
+            <span className="font-display text-lg font-bold tracking-tight text-[#19172E] truncate">
+              Toky
+            </span>
+          </div>
+
+          <div className="flex items-center gap-2 ml-auto shrink-0">
+            <PWAInstallButton />
+          </div>
+        </header>
+      )}
+
       {/* Mobile Top Bar (Compact 52px App Bar for Chat Tab) */}
       {activeTab === 'chat' && (
         <header className="md:hidden shrink-0 z-30 bg-white/80 backdrop-blur-lg border-b border-white/90 px-4 h-[52px] flex items-center justify-between gap-3">
@@ -1765,10 +1790,10 @@ export default function App() {
               type="button"
               onClick={startFreshAskConversation}
               aria-label="Cuộc trò chuyện mới"
-              className="inline-flex items-center gap-1 h-9 px-3.5 rounded-full bg-[#24114E] text-white text-xs font-medium shadow-xs active:scale-[0.97] transition-transform whitespace-nowrap shrink-0 cursor-pointer"
+              className="inline-flex items-center gap-1 h-9 px-3.5 rounded-full bg-[#FDE5D8] text-[#19172E] text-xs font-medium shadow-xs active:scale-[0.97] transition-transform whitespace-nowrap shrink-0 cursor-pointer"
             >
-              <RotateCcw className="w-3.5 h-3.5" />
-              <span>Mới</span>
+              <RotateCcw className="w-3.5 h-3.5 text-[#19172E]" />
+              <span className="text-[#19172E]">Mới</span>
             </button>
             <button
               type="button"
@@ -2983,7 +3008,7 @@ export default function App() {
             <div className="shrink-0 flex items-center justify-between px-5 sm:px-6 pt-5 pb-3 border-b border-[#EAEEF6]">
               <div>
                 <h3 className="font-display text-base font-bold text-[#19172E]">
-                  Đăng nhập tài khoản LingoMate
+                  Đăng nhập tài khoản Toky
                 </h3>
                 <p className="text-xs text-[#6E7187]">
                   Quản lý hồ sơ cá nhân và đồng bộ dữ liệu học tập

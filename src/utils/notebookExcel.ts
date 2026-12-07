@@ -182,7 +182,7 @@ export async function exportPhrasesToExcel(phrases: SavedPhrase[]): Promise<void
   const blob = new Blob([buffer], {
     type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
   });
-  triggerDownload(blob, `lingomate-so-tay-${formatDateYmd(Date.now())}.xlsx`);
+  triggerDownload(blob, `toky-so-tay-${formatDateYmd(Date.now())}.xlsx`);
 }
 
 export async function downloadNotebookTemplateExcel(): Promise<void> {
@@ -385,7 +385,7 @@ export async function downloadNotebookTemplateExcel(): Promise<void> {
   const blob = new Blob([buffer], {
     type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
   });
-  triggerDownload(blob, 'lingomate-mau-nhap-tu.xlsx');
+  triggerDownload(blob, 'toky-mau-nhap-tu.xlsx');
 }
 
 function cellValueToString(val: unknown): string {

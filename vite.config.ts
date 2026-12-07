@@ -15,8 +15,8 @@ export default defineConfig(() => {
         includeAssets: ['icon.svg', 'apple-touch-icon.png', 'pwa-192x192.png', 'pwa-512x512.png'],
         manifest: {
           id: '/',
-          name: 'LingoMate — Luyện giao tiếp tiếng Anh',
-          short_name: 'LingoMate',
+          name: 'Toky — Luyện giao tiếp tiếng Anh',
+          short_name: 'Toky',
           description:
             'Ứng dụng luyện giao tiếp tiếng Anh hằng ngày cùng AI đóng vai bạn đồng hành và giáo viên sửa lỗi trực tiếp.',
           theme_color: '#E7E5F4',
