@@ -1,0 +1,6 @@
+{
+  "name": "LingoMate",
+  "description": "Ứng dụng luyện giao tiếp tiếng Anh hằng ngày cùng AI đóng vai bạn đồng hành và giáo viên sửa lỗi trực tiếp.",
+  "requestFramePermissions": ["microphone"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
