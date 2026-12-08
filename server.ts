@@ -11,6 +11,17 @@ import {
   maxJaccardOverlap,
   pickRandomItem,
 } from './server/translateHelpers.ts';
+import {
+  evaluationLevelBlock,
+  levelReminder,
+  normalizeLevel,
+  qaLevelBlock,
+  quizLevelBlock,
+  replyFitsLevel,
+  translateSentenceSpec,
+  tutorLevelBlock,
+  type LevelId,
+} from './server/levelProfiles.ts';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -92,6 +103,50 @@ async function generateTextWithFallback(
     }
   }
   throw lastErr;
+}
+
+// Nếu lời gia sư dài/phức tạp hơn giới hạn của cấp độ, nhờ AI viết lại ngắn gọn hơn.
+// Chỉ nhận kết quả khi bản viết lại thật sự nằm trong giới hạn; nếu lỗi thì giữ bản gốc.
+async function rewriteReplyForLevel(
+  ai: GoogleGenAI,
+  level: LevelId,
+  replyEn: string
+): Promise<{ replyEn: string; replyViHint: string } | null> {
+  try {
+    const response = await generateTextWithFallback(ai, {
+      contents: `Rewrite this tutor message so it fits learner CEFR level ${level}. Keep the same meaning, the same friendly character voice, and end with ONE follow-up question.
+
+${tutorLevelBlock(level)}
+
+Original message:
+"${replyEn}"
+
+Return replyEn (the rewritten message) and replyViHint (its natural Vietnamese translation).`,
+      config: {
+        systemInstruction:
+          'You adapt English tutor messages to a given CEFR level for Vietnamese learners. Return strictly valid JSON matching the schema.',
+        temperature: 0.4,
+        thinkingConfig: { thinkingLevel: ThinkingLevel.LOW },
+        responseMimeType: 'application/json',
+        responseSchema: {
+          type: Type.OBJECT,
+          properties: {
+            replyEn: { type: Type.STRING },
+            replyViHint: { type: Type.STRING },
+          },
+          required: ['replyEn', 'replyViHint'],
+        },
+      },
+    });
+    const parsed = JSON.parse((response.text ?? '{}').trim());
+    if (typeof parsed.replyEn !== 'string' || !parsed.replyEn.trim()) return null;
+    if (typeof parsed.replyViHint !== 'string' || !parsed.replyViHint.trim()) return null;
+    if (!replyFitsLevel(level, parsed.replyEn)) return null;
+    return { replyEn: parsed.replyEn.trim(), replyViHint: parsed.replyViHint.trim() };
+  } catch (err) {
+    console.warn('rewriteReplyForLevel failed:', err);
+    return null;
+  }
 }
 
 function mapGeminiError(err: unknown): { status: number; message: string; code: string } {
@@ -183,14 +238,7 @@ async function startServer() {
 
       const ai = getAiClient();
 
-      const levelGuidance =
-        level === 'A1'
-          ? 'Use very basic beginner A1 vocabulary and very short, simple 1-sentence replies (5-10 words per sentence). Keep grammar simple and easy to follow.'
-          : level === 'A2'
-            ? 'Use simple, everyday vocabulary and short, clear sentences (1-2 sentences). Avoid rare idioms.'
-            : level === 'B2'
-              ? 'Use natural, expressive conversational English with helpful everyday idioms and follow-up nuances (2-3 sentences).'
-              : 'Use natural, friendly daily English at intermediate B1 level (2-3 clear sentences).';
+      const levelGuidance = tutorLevelBlock(level);
 
       const correctionGuidance =
         correctionMode === 'gentle'
@@ -310,9 +358,10 @@ Greet the learner warmly as ${tutorName} in replyEn, set the daily scene natural
         : `Conversation so far:\n${formattedHistory || '(First turn)'}\n\nLearner's latest message to evaluate and reply to:\n"${userMessage.trim()}"`;
 
       const response = await generateTextWithFallback(ai, {
-        contents: promptText,
+        contents: isVocabPractice ? promptText : `${promptText}\n\n${levelReminder(level)}`,
         config: {
           systemInstruction,
+          temperature: 0.7,
           thinkingConfig: { thinkingLevel: ThinkingLevel.LOW },
           responseMimeType: 'application/json',
           responseSchema: {
@@ -378,6 +427,18 @@ Greet the learner warmly as ${tutorName} in replyEn, set the daily scene natural
 
       const rawText = (response.text ?? '{}').trim();
       const parsed = JSON.parse(rawText);
+      // Kiểm tra độ dài theo cấp độ (bỏ qua chế độ luyện từ vựng vì có quy tắc riêng).
+      if (
+        !isVocabPractice &&
+        typeof parsed.replyEn === 'string' &&
+        !replyFitsLevel(level, parsed.replyEn)
+      ) {
+        const rewritten = await rewriteReplyForLevel(ai, normalizeLevel(level), parsed.replyEn);
+        if (rewritten) {
+          parsed.replyEn = rewritten.replyEn;
+          parsed.replyViHint = rewritten.replyViHint;
+        }
+      }
       if (isStart) {
         parsed.sessionTitleVi = '';
         parsed.sentenceMeaningVi = '';
@@ -988,14 +1049,7 @@ OUTPUT REQUIREMENTS (strictly follow):
 
       const ai = getAiClient();
 
-      const levelSpec =
-        level === 'A1'
-          ? 'A1 (Mới bắt đầu): Very short, super basic everyday sentence (4-8 words when translated to English), basic present simple or simple questions/requests, everyday beginner vocabulary.'
-          : level === 'A2'
-            ? 'A2 (Cơ bản): Short, practical everyday sentence (7-12 words when translated to English), simple present/past/future tenses, common daily vocabulary.'
-            : level === 'B2'
-              ? 'B2 (Nâng cao): Expressive, natural conversational or workplace sentence (14-22 words in English) featuring natural collocations, conditionals, phrasal verbs, or nuanced clauses.'
-              : 'B1 (Trung cấp): Natural daily or work communication sentence (10-16 words in English) with practical connectors, modals, or everyday tenses.';
+      const levelSpec = translateSentenceSpec(level);
 
       const recentSentences = Array.isArray(previousSentences)
         ? previousSentences
@@ -1125,6 +1179,7 @@ Requirements:
       const prompt = `Evaluate a Vietnamese learner's English translation.
 - Topic: ${topicVi}
 - Target Level: ${level}
+${evaluationLevelBlock(level)}
 - Original Vietnamese sentence: "${sentenceVi.trim()}"
 - Learner's English translation: "${userTranslation.trim()}"
 
@@ -1270,6 +1325,7 @@ Critical Evaluation Rules:
         .join('\n');
 
       const prompt = `You are answering a Vietnamese learner's follow-up question directly beneath their translation result (CEFR level ${level}).
+${qaLevelBlock(level)}
 
 FULL TRANSLATION CONTEXT (Always keep this in mind):
 - Original Vietnamese sentence: "${sentenceVi.trim()}"
@@ -1352,6 +1408,7 @@ Requirements:
 
       const prompt = `Create 4 practical English multiple-choice grammar quiz questions for a Vietnamese learner.
 - CEFR Level: ${level}
+${quizLevelBlock(level)}
 - Grammar Topic: ${lessonTitle} (${subtitleEn})
 - Core Rule/Formula: ${formula}
 

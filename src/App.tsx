@@ -93,7 +93,7 @@ import {
   recordChatTurnProgress,
   recordTranslationCorrectProgress,
 } from './utils/progress';
-import { loadUserPrefs, saveUserPrefs } from './utils/userPrefs';
+import { loadUserPrefs, updateUserPrefs } from './utils/userPrefs';
 
 type ActiveTab = 'settings' | 'scenarios' | 'chat' | 'translate' | 'phrasebook';
 
@@ -346,9 +346,15 @@ export default function App() {
   const [correctionMode, setCorrectionMode] = useState<CorrectionMode>(initialPrefs.correctionMode);
   const [scenario, setScenario] = useState<DailyScenario>(DAILY_SCENARIOS[0]);
 
-  useEffect(() => {
-    saveUserPrefs({ tutorId, correctionMode });
-  }, [tutorId, correctionMode]);
+  const handleSelectTutor = (id: TutorId) => {
+    setTutorId(id);
+    updateUserPrefs({ tutorId: id });
+  };
+
+  const handleSelectCorrectionMode = (mode: CorrectionMode) => {
+    setCorrectionMode(mode);
+    updateUserPrefs({ correctionMode: mode });
+  };
 
   const [showAuthModal, setShowAuthModal] = useState(false);
   const [isEditingProfile, setIsEditingProfile] = useState(false);
@@ -392,8 +398,19 @@ export default function App() {
   const [recordingSeconds, setRecordingSeconds] = useState(0);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
-  const [autoSpeak, setAutoSpeak] = useState(true);
-  const [playbackSpeed, setPlaybackSpeed] = useState<0.85 | 1.0>(1.0);
+  const [autoSpeak, setAutoSpeak] = useState<boolean>(initialPrefs.autoSpeak);
+  const [playbackSpeed, setPlaybackSpeed] = useState<0.85 | 1.0>(initialPrefs.playbackSpeed);
+
+  const handleToggleAutoSpeak = () => {
+    const next = !autoSpeak;
+    setAutoSpeak(next);
+    updateUserPrefs({ autoSpeak: next });
+  };
+
+  const handleSelectPlaybackSpeed = (speed: 0.85 | 1.0) => {
+    setPlaybackSpeed(speed);
+    updateUserPrefs({ playbackSpeed: speed });
+  };
   const [showAllHints, setShowAllHints] = useState(false);
   const [revealedHints, setRevealedHints] = useState<Record<string, boolean>>({});
   const [playingId, setPlayingId] = useState<string | null>(null);
@@ -1000,7 +1017,8 @@ export default function App() {
     setRevealedHints({});
     setShowMobileSheet(false);
 
-    if (targetScenario.starterPromptEn) {
+    // Câu mở đầu viết sẵn được viết ở mức B1. Với A1, A2, B2 nhờ AI mở đầu đúng cấp độ.
+    if (targetScenario.starterPromptEn && chatLevel === 'B1') {
       setMessages([createInitialAssistantMessage(targetScenario)]);
       return;
     }
@@ -1024,7 +1042,7 @@ export default function App() {
       const data = await res.json();
       if (!res.ok) {
         setErrorMsg(data.error || 'Không khởi tạo được cuộc trò chuyện.');
-        setMessages([createInitialAssistantMessage(DAILY_SCENARIOS[0])]);
+        setMessages([createInitialAssistantMessage(targetScenario.starterPromptEn ? targetScenario : DAILY_SCENARIOS[0])]);
         return;
       }
 
@@ -1043,6 +1061,7 @@ export default function App() {
       }
     } catch {
       setErrorMsg('Không thể kết nối máy chủ để bắt đầu chủ đề mới.');
+      setMessages([createInitialAssistantMessage(targetScenario.starterPromptEn ? targetScenario : DAILY_SCENARIOS[0])]);
     } finally {
       setIsSending(false);
     }
@@ -1583,7 +1602,7 @@ export default function App() {
               <button
                 key={tutor.id}
                 type="button"
-                onClick={() => setTutorId(tutor.id)}
+                onClick={() => handleSelectTutor(tutor.id)}
                 className={`flex items-center gap-3 p-3 rounded-2xl text-left transition-all cursor-pointer active:scale-[0.98] ${
                   selected
                     ? 'bg-[#EBE1FE] ring-2 ring-[#24114E]'
@@ -1655,7 +1674,7 @@ export default function App() {
         <div className="grid grid-cols-2 gap-2">
           <button
             type="button"
-            onClick={() => setCorrectionMode('detailed')}
+            onClick={() => handleSelectCorrectionMode('detailed')}
             className={`min-h-[40px] px-3 rounded-full text-xs font-medium transition-all whitespace-nowrap cursor-pointer active:scale-[0.97] ${
               correctionMode === 'detailed'
                 ? 'bg-[#24114E] text-white'
@@ -1666,7 +1685,7 @@ export default function App() {
           </button>
           <button
             type="button"
-            onClick={() => setCorrectionMode('gentle')}
+            onClick={() => handleSelectCorrectionMode('gentle')}
             className={`min-h-[40px] px-3 rounded-full text-xs font-medium transition-all whitespace-nowrap cursor-pointer active:scale-[0.97] ${
               correctionMode === 'gentle'
                 ? 'bg-[#24114E] text-white'
@@ -2043,7 +2062,7 @@ export default function App() {
                 </div>
                 <button
                   type="button"
-                  onClick={() => setAutoSpeak((v) => !v)}
+                  onClick={handleToggleAutoSpeak}
                   aria-pressed={autoSpeak}
                   className={`h-9 px-4 rounded-full text-xs font-medium transition-all whitespace-nowrap shrink-0 cursor-pointer ${
                     autoSpeak
@@ -2069,7 +2088,7 @@ export default function App() {
                     <button
                       key={spd}
                       type="button"
-                      onClick={() => setPlaybackSpeed(spd)}
+                      onClick={() => handleSelectPlaybackSpeed(spd)}
                       className={`h-9 px-3.5 rounded-full text-xs font-mono tabular-nums font-medium transition-all whitespace-nowrap cursor-pointer ${
                         playbackSpeed === spd
                           ? 'bg-[#24114E] text-white'
@@ -2183,7 +2202,7 @@ export default function App() {
                 <div className="flex items-center gap-1.5 shrink-0">
                   <button
                     type="button"
-                    onClick={() => setAutoSpeak((v) => !v)}
+                    onClick={handleToggleAutoSpeak}
                     aria-pressed={autoSpeak}
                     aria-label="Tự động phát giọng nói"
                     className={`h-9 px-3 rounded-full border text-xs font-medium inline-flex items-center gap-1.5 active:scale-[0.97] transition-all whitespace-nowrap shrink-0 cursor-pointer ${
@@ -2572,7 +2591,7 @@ export default function App() {
                       <button
                         key={spd}
                         type="button"
-                        onClick={() => setPlaybackSpeed(spd)}
+                        onClick={() => handleSelectPlaybackSpeed(spd)}
                         className={`h-8 px-3 rounded-full text-xs font-mono tabular-nums font-medium transition-all cursor-pointer ${
                           playbackSpeed === spd
                             ? 'bg-[#24114E] text-white'
